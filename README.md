@@ -4,7 +4,7 @@ A full-stack secure file-sharing platform built with **React, Node.js, Express, 
 
 SecureShare focuses on **authentication, authorization, secure file storage, controlled file sharing, and API security**.
 
-🌐 **Live Demo:** https://secureshare1-dzm0.onrender.com/login
+🌐 **Live Demo:** https://secureshare1-dzm0.onrender.com
 
 ---
 
