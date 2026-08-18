@@ -29,7 +29,8 @@ const activityLogSchema = new mongoose.Schema(
                 "DOWNLOAD",
                 "SHARE",
                 "DELETE",
-                "PERMISSION_REVOKED"
+                "PERMISSION_REVOKED",
+                "REGISTER"
             ],
             required: true
         },
