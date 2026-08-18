@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -38,10 +39,10 @@ function AdminDashboard() {
             const headers = { Authorization: `Bearer ${token}` };
             
             const [usersRes, filesRes, statsRes, logsRes] = await Promise.all([
-                axios.get("http://localhost:8080/api/admin/users", { headers }),
-                axios.get("http://localhost:8080/api/admin/files", { headers }),
-                axios.get("http://localhost:8080/api/admin/storage", { headers }),
-                axios.get("http://localhost:8080/api/admin/logs", { headers })
+                axios.get(`${API_BASE_URL}/api/admin/users`, { headers }),
+                axios.get(`${API_BASE_URL}/api/admin/files`, { headers }),
+                axios.get(`${API_BASE_URL}/api/admin/storage`, { headers }),
+                axios.get(`${API_BASE_URL}/api/admin/logs`, { headers })
             ]);
 
             setUsers(usersRes.data);
@@ -60,7 +61,7 @@ function AdminDashboard() {
         setActionLoading(userId);
         try {
             const headers = { Authorization: `Bearer ${token}` };
-            const res = await axios.put(`http://localhost:8080/api/admin/users/${userId}/block`, {}, { headers });
+            const res = await axios.put(`${API_BASE_URL}/api/admin/users/${userId}/block`, {}, { headers });
             
             alert(res.data.message);
             // Refresh
@@ -79,7 +80,7 @@ function AdminDashboard() {
         setActionLoading(userId);
         try {
             const headers = { Authorization: `Bearer ${token}` };
-            const res = await axios.delete(`http://localhost:8080/api/admin/users/${userId}`, { headers });
+            const res = await axios.delete(`${API_BASE_URL}/api/admin/users/${userId}`, { headers });
             
             alert(res.data.message);
             fetchAllAdminData();

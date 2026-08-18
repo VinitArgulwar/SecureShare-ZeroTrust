@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
@@ -40,7 +41,7 @@ function Dashboard() {
         try {
             const token = localStorage.getItem("token");
             if (!token) return;
-            const response = await axios.get("http://localhost:8080/api/files", {
+            const response = await axios.get(`${API_BASE_URL}/api/files`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -58,25 +59,25 @@ function Dashboard() {
         }
 
         // Fetch profile, activities, files and users concurrently
-        const fetchProfile = axios.get("http://localhost:8080/api/profile", {
+        const fetchProfile = axios.get(`${API_BASE_URL}/api/profile`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
         });
 
-        const fetchActivities = axios.get("http://localhost:8080/api/activity", {
+        const fetchActivities = axios.get(`${API_BASE_URL}/api/activity`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
         });
 
-        const fetchFilesList = axios.get("http://localhost:8080/api/files", {
+        const fetchFilesList = axios.get(`${API_BASE_URL}/api/files`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
         });
 
-        const fetchUsersList = axios.get("http://localhost:8080/api/users", {
+        const fetchUsersList = axios.get(`${API_BASE_URL}/api/users`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -122,7 +123,7 @@ function Dashboard() {
         try {
             const token = localStorage.getItem("token");
             const response = await axios.get(
-                `http://localhost:8080/api/files/${file._id}/download`,
+                `${API_BASE_URL}/api/files/${file._id}/download`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -187,7 +188,7 @@ function Dashboard() {
             );
 
             const response = await axios.post(
-                "http://localhost:8080/api/share",
+                `${API_BASE_URL}/api/share`,
                 {
                     fileId: showShareModal._id,
                     sharedWith: shareUser,

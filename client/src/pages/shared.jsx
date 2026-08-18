@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -36,7 +37,7 @@ function Shared() {
                            mimeType === "text/markdown";
 
             const response = await axios.get(
-                `http://localhost:8080/api/share/${permission._id}/view`,
+                `${API_BASE_URL}/api/share/${permission._id}/view`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -81,7 +82,7 @@ function Shared() {
         try {
             const token = localStorage.getItem("token");
             const response = await axios.get(
-                "http://localhost:8080/api/share",
+                `${API_BASE_URL}/api/share`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -102,7 +103,7 @@ function Shared() {
             const token = localStorage.getItem("token");
             if (!token) return;
             const response = await axios.get(
-                "http://localhost:8080/api/share/shared-by-me",
+                `${API_BASE_URL}/api/share/shared-by-me`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -126,7 +127,7 @@ function Shared() {
             if (!token) return;
 
             const response = await axios.delete(
-                `http://localhost:8080/api/share/${permissionId}`,
+                `${API_BASE_URL}/api/share/${permissionId}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -151,7 +152,7 @@ function Shared() {
         try {
             const token = localStorage.getItem("token");
             if (!token) return;
-            const res = await axios.get("http://localhost:8080/api/profile", {
+            const res = await axios.get(`${API_BASE_URL}/api/profile`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setUser(res.data);
@@ -188,7 +189,7 @@ function Shared() {
 
             const response = await axios.get(
 
-                `http://localhost:8080/api/share/${permission._id}/download`,
+                `${API_BASE_URL}/api/share/${permission._id}/download`,
 
                 {
                     headers: {

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -30,7 +31,7 @@ function VerifyEmail() {
         setLoading(true);
 
         try {
-            const response = await fetch("http://localhost:8080/api/auth/verify-email", {
+            const response = await fetch(`${API_BASE_URL}/api/auth/verify-email`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -69,7 +70,7 @@ function VerifyEmail() {
         setResendLoading(true);
 
         try {
-            const response = await fetch("http://localhost:8080/api/auth/resend-verification", {
+            const response = await fetch(`${API_BASE_URL}/api/auth/resend-verification`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"

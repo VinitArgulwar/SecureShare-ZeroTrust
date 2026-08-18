@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -30,7 +31,7 @@ function Files() {
         try {
             const token = localStorage.getItem("token");
             if (!token) return;
-            const res = await axios.get("http://localhost:8080/api/profile", {
+            const res = await axios.get(`${API_BASE_URL}/api/profile`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setUser(res.data);
@@ -42,7 +43,7 @@ function Files() {
     const fetchUsers = async () => {
         try {
             const token = localStorage.getItem("token");
-            const response = await axios.get("http://localhost:8080/api/users", {
+            const response = await axios.get(`${API_BASE_URL}/api/users`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -63,7 +64,7 @@ function Files() {
                 return;
             }
 
-            const response = await axios.get("http://localhost:8080/api/files", {
+            const response = await axios.get(`${API_BASE_URL}/api/files`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 },
@@ -125,7 +126,7 @@ function Files() {
             );
 
             const response = await axios.post(
-                "http://localhost:8080/api/share",
+                `${API_BASE_URL}/api/share`,
                 {
                     fileId: showShareModal._id,
                     sharedWith: shareUser,
@@ -185,7 +186,7 @@ function Files() {
             formData.append("file", selectedFile);
 
             const response = await axios.post(
-                "http://localhost:8080/api/files/upload",
+                `${API_BASE_URL}/api/files/upload`,
                 formData,
                 {
                     headers: {
@@ -233,7 +234,7 @@ function Files() {
             }
 
             await axios.delete(
-                `http://localhost:8080/api/files/${fileId}`,
+                `${API_BASE_URL}/api/files/${fileId}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -262,7 +263,7 @@ function Files() {
         try {
             const token = localStorage.getItem("token");
             const response = await axios.get(
-                `http://localhost:8080/api/files/${file._id}/download`,
+                `${API_BASE_URL}/api/files/${file._id}/download`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
