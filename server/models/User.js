@@ -27,22 +27,12 @@ const userSchema = new mongoose.Schema({
 
     verified: {
         type: Boolean,
-        default: false
+        default: true
     },
 
     blocked: {
         type: Boolean,
         default: false
-    },
-
-    verificationOTP: {
-        type: String,
-        default: null
-    },
-
-    verificationOTPExpires: {
-        type: Date,
-        default: null
     },
 
     resetPasswordToken: {
@@ -51,16 +41,6 @@ const userSchema = new mongoose.Schema({
     },
 
     resetPasswordExpires: {
-        type: Date,
-        default: null
-    },
-
-    loginOTP: {
-        type: String,
-        default: null
-    },
-
-    loginOTPExpires: {
         type: Date,
         default: null
     },

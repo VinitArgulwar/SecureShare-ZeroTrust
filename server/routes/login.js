@@ -3,19 +3,13 @@ const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const logActivity = require("../utils/activityLogger");
 const { loginSchema } = require("../validators/authValidator");
-const { sendMail } = require("../utils/email");
 const { loginLimiter } = require("../middleware/ratelimiter");
 const jwt = require("jsonwebtoken");
 
 const router = express.Router();
 
-// Generate a 6-digit numeric OTP
-const generateOTP = () => {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-};
-
 // ============================
-// LOGIN USER (STAGE 1: credentials, generates OTP)
+// LOGIN USER
 // ============================
 router.post("/login", loginLimiter, async (req, res) => {
     try {
@@ -68,21 +62,6 @@ router.post("/login", loginLimiter, async (req, res) => {
             });
         }
 
-        // Enforce email verification check
-        if (!user.verified) {
-            await logActivity({
-                user: user._id,
-                action: "FAILED_LOGIN",
-                req,
-                status: "FAILED"
-            });
-            return res.status(401).json({
-                message: "Please verify your email address before logging in.",
-                unverified: true
-            });
-        }
-
-        // Bypassing 2FA OTP for simplified login
         // Sign JWT
         const token = jwt.sign(
             { id: user.id, role: user.role },

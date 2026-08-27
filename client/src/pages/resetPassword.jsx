@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 function ResetPassword() {
     const [searchParams] = useSearchParams();
     const [email, setEmail] = useState("");
-    const [otp, setOtp] = useState("");
+    const [token, setToken] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [error, setError] = useState("");
@@ -17,7 +17,11 @@ function ResetPassword() {
     useEffect(() => {
         const tokenParam = searchParams.get("token");
         if (tokenParam) {
-            setOtp(tokenParam);
+            setToken(tokenParam);
+        }
+        const emailParam = searchParams.get("email");
+        if (emailParam) {
+            setEmail(emailParam);
         }
     }, [searchParams]);
 
@@ -31,8 +35,8 @@ function ResetPassword() {
             return;
         }
 
-        if (!otp) {
-            setError("Reset OTP code is required");
+        if (!token) {
+            setError("Reset token is required. Please use the link from your email.");
             return;
         }
 
@@ -44,7 +48,7 @@ function ResetPassword() {
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ email, otp, password })
+                body: JSON.stringify({ email, token, password })
             });
 
             const data = await response.json();
@@ -72,7 +76,7 @@ function ResetPassword() {
             <div className="login-container">
                 <h1>SecureShare</h1>
                 <h2>Reset Password</h2>
-                <p>Verify your details to set a new password</p>
+                <p>Enter your new password below</p>
 
                 <form onSubmit={handleSubmit}>
                     <div className="form-group">
@@ -83,19 +87,6 @@ function ResetPassword() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
-                        />
-                    </div>
-
-                    <div className="form-group">
-                        <label>Reset OTP Code</label>
-                        <input
-                            type="text"
-                            placeholder="Enter 6-digit code"
-                            value={otp}
-                            onChange={(e) => setOtp(e.target.value)}
-                            maxLength={6}
-                            required
-                            style={{ letterSpacing: "4px", textAlign: "center", fontWeight: "bold", fontSize: "18px" }}
                         />
                     </div>
 

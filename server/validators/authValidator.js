@@ -17,7 +17,7 @@ const forgotPasswordSchema = z.object({
 
 const resetPasswordSchema = z.object({
     email: z.string().email("Invalid email address").trim().toLowerCase(),
-    otp: z.string().length(6, "OTP must be exactly 6 digits"),
+    token: z.string().min(1, "Reset token is required"),
     password: z.string().min(8, "Password must be at least 8 characters long")
 });
 

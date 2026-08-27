@@ -45,11 +45,11 @@ function Register() {
                 return;
             }
 
-            setSuccess("Registration successful! Redirecting to email verification...");
+            setSuccess("Registration successful! Redirecting to login...");
 
             setTimeout(() => {
-                navigate(`/verify-email?email=${encodeURIComponent(email)}`);
-            }, 3000);
+                navigate("/login");
+            }, 2000);
 
         } catch (error) {
             console.error(error);

@@ -6,7 +6,6 @@ import Register from "./pages/register";
 import Dashboard from "./pages/dashboard";
 import Files from "./pages/files";
 import Shared from "./pages/shared";
-import VerifyEmail from "./pages/verifyEmail";
 import ForgotPassword from "./pages/forgotPassword";
 import ResetPassword from "./pages/resetPassword";
 import AdminDashboard from "./pages/admin";
@@ -55,10 +54,6 @@ function App() {
                     <PublicRoute>
                         <Register />
                     </PublicRoute>
-                } />
-
-                <Route path="/verify-email" element={
-                    <VerifyEmail />
                 } />
 
                 <Route path="/forgot-password" element={
