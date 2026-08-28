@@ -357,6 +357,69 @@ button, input {
     }
 }
 
+/* Footer */
+.landing-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    padding: 20px 24px;
+    border-top: 1px solid rgba(51, 65, 85, 0.5);
+}
+
+.landing-footer-content {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.landing-footer-copy {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 400;
+}
+
+.landing-footer-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.landing-footer-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.2s ease;
+}
+
+.landing-footer-links a:hover {
+    color: #a5b4fc;
+}
+
+.landing-footer-links a svg {
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+}
+
+.landing-footer-links a:hover svg {
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .landing-footer-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+}
+
 /* =========================================
    LOGIN & REGISTER PAGES
    ========================================= */
