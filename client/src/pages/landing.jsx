@@ -16,26 +16,26 @@ function Landing() {
                 {/* Badge */}
                 <div className="landing-badge">
                     <span className="landing-badge-dot"></span>
-                    Zero-Trust Architecture
+                    Powered by Zero-Trust Security
                 </div>
 
                 {/* Hero heading */}
                 <h1 className="landing-title">
-                    Share Files.<br />
-                    <span className="landing-title-gradient">Not Your Security.</span>
+                    Your Files.<br />
+                    <span className="landing-title-gradient">Your Rules. Always Encrypted.</span>
                 </h1>
 
                 {/* Description */}
                 <p className="landing-description">
-                    SecureShare is a zero-trust file sharing platform built for privacy-first collaboration. 
-                    End-to-end encryption, granular access control, and real-time audit logs — 
-                    so your files stay yours, always.
+                    SecureShare lets you upload, manage, and share files with military-grade AES-256 encryption.
+                    Built on zero-trust principles — every access is authenticated, every action is logged,
+                    and your data never leaves your control. Privacy isn't a feature, it's the foundation.
                 </p>
 
                 {/* CTA Buttons */}
                 <div className="landing-cta-group">
                     <Link to="/register" className="landing-btn landing-btn-primary">
-                        <span>Get Started</span>
+                        <span>Create Free Account</span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M5 12h14M12 5l7 7-7 7" />
                         </svg>
@@ -54,8 +54,8 @@ function Landing() {
                                 <path d="M7 11V7a5 5 0 0110 0v4" />
                             </svg>
                         </div>
-                        <h3>End-to-End Encryption</h3>
-                        <p>Files are encrypted before upload and decrypted only by authorized recipients.</p>
+                        <h3>AES-256 Encryption</h3>
+                        <p>Every file is encrypted client-side before it ever touches the server. Only you and your recipients hold the keys.</p>
                     </div>
 
                     <div className="landing-feature-card">
@@ -64,8 +64,8 @@ function Landing() {
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                             </svg>
                         </div>
-                        <h3>Zero-Trust Access</h3>
-                        <p>Every request is verified. No implicit trust — role-based permissions at every layer.</p>
+                        <h3>Zero-Trust Security</h3>
+                        <p>No implicit trust, ever. Every API call is authenticated with JWT tokens and role-based access control at every layer.</p>
                     </div>
 
                     <div className="landing-feature-card">
@@ -78,8 +78,8 @@ function Landing() {
                                 <polyline points="10 9 9 9 8 9" />
                             </svg>
                         </div>
-                        <h3>Audit Logs</h3>
-                        <p>Track every access, download, and share event with real-time activity monitoring.</p>
+                        <h3>Full Audit Trail</h3>
+                        <p>Every upload, download, share, and login is recorded. Complete visibility into who accessed what and when.</p>
                     </div>
                 </div>
             </div>
