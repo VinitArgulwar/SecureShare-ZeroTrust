@@ -16,6 +16,7 @@ const activityRoutes = require("./routes/activity");
 const adminRoutes = require("./routes/admin"); // New admin panel routes
 
 const app = express();
+app.set("trust proxy", 1);
 
 // ============================
 // SECURITY MIDDLEWARE
