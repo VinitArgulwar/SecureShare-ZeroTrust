@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureShare — Zero Trust File Sharing Platform</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162033;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --indigo: #818cf8;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle cyber grid background */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.10), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08), transparent 40%),
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 48px 68px 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px) scale(0.99);
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .slide-header {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(38px, 5vw, 62px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: clamp(28px, 3.2vw, 42px);
+      font-weight: 750;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      font-size: clamp(16px, 1.6vw, 21px);
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 12px;
+      max-width: 780px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .card ul li::before {
+      content: "› ";
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .accent-cyan { border-top: 3px solid var(--cyan); }
+    .accent-emerald { border-top: 3px solid var(--emerald); }
+    .accent-indigo { border-top: 3px solid var(--indigo); }
+    .accent-amber { border-top: 3px solid var(--amber); }
+    .accent-rose { border-top: 3px solid var(--rose); }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .badge {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Architecture / Flow Diagrams */
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .arch-node {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .arch-node .node-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .arch-node .node-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .arrow {
+      font-size: 22px;
+      color: var(--cyan);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-item strong {
+      display: block;
+      font-size: 15px;
+      color: #f1f5f9;
+      margin-bottom: 3px;
+    }
+
+    .step-item span {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Title slide specifics */
+    .title-hero {
+      max-width: 920px;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 34px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .meta-bar strong {
+      color: #f8fafc;
+    }
+
+    .meta-bar a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    .meta-bar a:hover {
+      text-decoration: underline;
+    }
+
+    /* Controls & Progress */
+    .controls {
+      position: fixed;
+      bottom: 18px;
+      left: 32px;
+      right: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(148, 163, 184, 0.15);
+      z-index: 30;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      width: 10%;
+      transition: width 0.25s ease;
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      right: 32px;
+      width: min(440px, calc(100vw - 64px));
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 16px 18px;
+      z-index: 25;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-drawer h4 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .notes-drawer p {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .slide { padding: 28px 24px 76px; }
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .arch-flow { flex-direction: column; }
+      .arrow { transform: rotate(90deg); }
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Print / Save as PDF support */
+    @media print {
+      html, body {
+        overflow: visible;
+        height: auto;
+        background: #070b14 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .controls, .progress-track, .notes-drawer {
+        display: none !important;
+      }
+      .deck {
+        height: auto;
+      }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        min-height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <main class="deck" id="deck">
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active" data-notes="Introduce SecureShare as a full-stack Zero Trust file sharing platform. Highlight that it focuses on encryption at rest, strict resource-level authorization, auditability, and API hardening.">
+      <div class="title-hero">
+        <div class="eyebrow">🔐 Project Presentation</div>
+        <h1>SecureShare</h1>
+        <p class="subtitle">
+          A <strong>Zero Trust File Sharing Platform</strong> built with React, Node.js, Express, MongoDB, and Cloudinary — engineered for encrypted storage, granular access control, and full auditability.
+        </p>
+        <div class="badge-row">
+          <span class="badge">⚛️ React 19 + Vite + Tailwind v4</span>
+          <span class="badge">🟢 Node.js + Express 5</span>
+          <span class="badge">🍃 MongoDB Atlas</span>
+          <span class="badge">☁️ Cloudinary Authenticated Storage</span>
+          <span class="badge">🔒 AES-256-CBC Encryption</span>
+        </div>
+        <div class="meta-bar">
+          <div>Presenter: <strong>Vinit Argulwar</strong></div>
+          <div>Live Demo: <a href="https://secureshare1-dzm0.onrender.com" target="_blank" rel="noreferrer">secureshare1-dzm0.onrender.com</a></div>
+          <div>Controls: <strong>← / →</strong> Navigate · <strong>N</strong> Notes · <strong>F</strong> Fullscreen</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM & SOLUTION -->
+    <section class="slide" data-notes="Frame the problem: standard cloud links are often permanent, unencrypted at the app layer, and lack download caps or audit trails. SecureShare enforces Zero Trust on every request.">
+      <div class="slide-header">
+        <div class="eyebrow">01 · Problem &amp; Motivation</div>
+        <h2>Why SecureShare?</h2>
+        <p class="subtitle">Traditional file sharing relies on implicit trust and static links. Once a link leaks, control is lost.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card accent-rose">
+          <h3>⚠️ Challenges with Standard Sharing</h3>
+          <ul>
+            <li><strong>Permanent Links:</strong> Shared files remain accessible indefinitely unless manually removed.</li>
+            <li><strong>No Download Caps:</strong> Senders cannot restrict how many times a recipient downloads a file.</li>
+            <li><strong>All-or-Nothing Access:</strong> Hard to separate read-only viewing from full file downloading.</li>
+            <li><strong>Blind Spots:</strong> Lack of IP/device audit trails for uploads, downloads, and failed logins.</li>
+            <li><strong>API Exposure:</strong> Brute-force login, OTP abuse, and unvalidated payloads threaten user data.</li>
+          </ul>
+        </div>
+        <div class="card accent-emerald">
+          <h3>🛡️ The SecureShare Approach</h3>
+          <ul>
+            <li><strong>Encrypted Cloud Storage:</strong> Files are encrypted with <span class="mono">AES-256-CBC</span> &amp; unique IVs before hitting Cloudinary.</li>
+            <li><strong>Time &amp; Count Bounded Sharing:</strong> Every permission enforces an <span class="mono">expiry</span> date and optional <span class="mono">downloadLimit</span>.</li>
+            <li><strong>Granular Permissions:</strong> Explicit <span class="mono">VIEW</span> vs <span class="mono">DOWNLOAD</span> modes with instant owner revocation.</li>
+            <li><strong>Full Audit Trail:</strong> <span class="mono">ActivityLog</span> records user, file, action, IP, device, and status.</li>
+            <li><strong>Defense in Depth:</strong> JWT auth, OTP verification, Helmet, CORS, Zod, and rate limiting.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CORE FEATURES -->
+    <section class="slide" data-notes="Walk through the six core pillars implemented in the codebase. Emphasize that these are all live in the repo, including the Admin panel and ActivityLog.">
+      <div class="slide-header">
+        <div class="eyebrow">02 · Core Capabilities</div>
+        <h2>Key Features Implemented</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card accent-cyan">
+          <h3>🔒 AES-256-CBC Encryption</h3>
+          <p>Files are buffered in memory via Multer, encrypted server-side with a unique 16-byte random IV per file, and stored as authenticated Cloudinary assets.</p>
+        </div>
+        <div class="card accent-emerald">
+          <h3>🔗 Controlled File Sharing</h3>
+          <p>Share with specific registered users using <span class="mono">VIEW</span> or <span class="mono">DOWNLOAD</span> permissions, mandatory expiry timestamps, and download limits.</p>
+        </div>
+        <div class="card accent-indigo">
+          <h3>👤 Auth &amp; Email OTP</h3>
+          <p>JWT-protected routes, bcrypt password hashing, email OTP verification via Nodemailer, and secure password reset flows.</p>
+        </div>
+        <div class="card accent-amber">
+          <h3>🚦 API Hardening</h3>
+          <p>Protected by <span class="mono">helmet</span> headers, strict CORS origin allowlisting, <span class="mono">zod</span> schema validation, and <span class="mono">express-rate-limit</span> on auth endpoints.</p>
+        </div>
+        <div class="card accent-cyan">
+          <h3>📊 Activity &amp; Audit Logs</h3>
+          <p>Tracks <span class="mono">LOGIN</span>, <span class="mono">FAILED_LOGIN</span>, <span class="mono">UPLOAD</span>, <span class="mono">DOWNLOAD</span>, <span class="mono">SHARE</span>, <span class="mono">DELETE</span>, and <span class="mono">PERMISSION_REVOKED</span> with IP &amp; device.</p>
+        </div>
+        <div class="card accent-rose">
+          <h3>🛡️ Admin Governance</h3>
+          <p>Dedicated <span class="mono">/admin</span> dashboard protected by <span class="mono">adminMiddleware</span> to inspect users, block/unblock accounts, and remove users.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: SYSTEM ARCHITECTURE -->
+    <section class="slide" data-notes="Explain the end-to-end request flow: React SPA talks over HTTPS/REST with JWT Bearer tokens to Express 5, which coordinates MongoDB Atlas, Cloudinary, and Nodemailer.">
+      <div class="slide-header">
+        <div class="eyebrow">03 · System Architecture</div>
+        <h2>End-to-End Architecture</h2>
+        <p class="subtitle">Clean separation between the React SPA client, Express REST API, metadata store, and encrypted blob storage.</p>
+      </div>
+      <div class="arch-flow">
+        <div class="arch-node accent-cyan">
+          <div class="node-title">⚛️ React 19 Client</div>
+          <div class="node-sub">Vite + Tailwind CSS v4<br />React Router v7 Guards<br />Axios + JWT Bearer</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="arch-node accent-indigo">
+          <div class="node-title">🛡️ Security Middleware</div>
+          <div class="node-sub">Helmet · CORS · Rate Limiter<br />Zod Validators<br />JWT &amp; Admin Middleware</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="arch-node accent-emerald">
+          <div class="node-title">🟢 Express 5 API</div>
+          <div class="node-sub">/api/auth · /api/files<br />/api/share · /api/activity<br />/api/admin · /api/profile</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="arch-node accent-amber">
+          <div class="node-title">🗄️ Cloud &amp; Services</div>
+          <div class="node-sub">MongoDB Atlas (Metadata)<br />Cloudinary (Encrypted Blobs)<br />Nodemailer (OTP &amp; Reset)</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top: 22px;">
+        <div class="card">
+          <h3>📁 File Constraints &amp; Validation</h3>
+          <p>Uploads are constrained to <strong>10 MB</strong> max in Multer memory storage and validated against an explicit allowlist of MIME types (PDF, images, video, text/markdown/CSV, Office docs, ZIP/TAR/GZIP).</p>
+        </div>
+        <div class="card">
+          <h3>⏱️ Rate Limiting Policy</h3>
+          <p>15-minute sliding windows via <span class="mono">express-rate-limit</span>: <strong>10</strong> login attempts, <strong>5</strong> registration attempts, and <strong>5</strong> forgot-password requests per window.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: SECURITY & ENCRYPTION DEEP DIVE -->
+    <section class="slide" data-notes="Walk through crypto.js and files.js: files never sit unencrypted in Cloudinary. Each file gets a 16-byte random IV, encrypted with AES-256-CBC, and decrypted only after ownership/permission checks pass.">
+      <div class="slide-header">
+        <div class="eyebrow">04 · Security Deep Dive</div>
+        <h2>Zero Trust Encryption &amp; Access Flow</h2>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-bottom: 12px; color: var(--cyan); font-size: 16px;">📤 Secure Upload Pipeline</h3>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <strong>Authenticate &amp; Buffer</strong>
+                <span><span class="mono">authMiddleware</span> verifies JWT; Multer holds the file in RAM (<span class="mono">memoryStorage</span>).</span>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>
+                <strong>AES-256-CBC Encryption</strong>
+                <span><span class="mono">encryptBuffer()</span> generates a random 16-byte IV and encrypts the buffer using <span class="mono">FILE_ENCRYPTION_KEY</span>.</span>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>
+                <strong>Authenticated Cloud Storage</strong>
+                <span>Encrypted bytes upload to Cloudinary (<span class="mono">type: "authenticated"</span>); IV &amp; metadata save to MongoDB.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-bottom: 12px; color: var(--emerald); font-size: 16px;">📥 Authorized Download Pipeline</h3>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <strong>Resource Authorization</strong>
+                <span>Verify file ownership OR active <span class="mono">Permission</span> (not expired, <span class="mono">downloads &lt; downloadLimit</span>).</span>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>
+                <strong>Signed URL Fetch</strong>
+                <span>Backend generates a signed Cloudinary URL and fetches the encrypted payload as an <span class="mono">arraybuffer</span>.</span>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>
+                <strong>Decrypt, Log &amp; Stream</strong>
+                <span><span class="mono">decryptBuffer(buf, file.iv)</span> restores the original file, logs <span class="mono">DOWNLOAD</span>, and sends to client.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: DATA MODEL -->
+    <section class="slide" data-notes="Highlight the 4 core Mongoose schemas: User, File, Permission, and ActivityLog. Mention RegistrationOTP for pre-signup email verification.">
+      <div class="slide-header">
+        <div class="eyebrow">05 · Database Design</div>
+        <h2>MongoDB Data Models</h2>
+        <p class="subtitle">Normalized Mongoose schemas linking users, encrypted files, time-bound permissions, and audit events.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card accent-cyan">
+          <h3>👤 User</h3>
+          <ul>
+            <li><span class="mono">name</span>, <span class="mono">email</span> (unique)</li>
+            <li><span class="mono">password</span> (hashed)</li>
+            <li><span class="mono">role</span>: user | admin</li>
+            <li><span class="mono">verified</span>, <span class="mono">blocked</span></li>
+            <li>OTP &amp; reset token fields</li>
+          </ul>
+        </div>
+        <div class="card accent-emerald">
+          <h3>📄 File</h3>
+          <ul>
+            <li><span class="mono">owner</span> → User</li>
+            <li><span class="mono">originalName</span>, <span class="mono">mimeType</span></li>
+            <li><span class="mono">size</span>, <span class="mono">resourceType</span></li>
+            <li><span class="mono">cloudinaryPublicId</span></li>
+            <li><span class="mono">iv</span> (AES-256-CBC hex)</li>
+          </ul>
+        </div>
+        <div class="card accent-indigo">
+          <h3>🔑 Permission</h3>
+          <ul>
+            <li><span class="mono">fileId</span> → File</li>
+            <li><span class="mono">sharedWith</span> → User</li>
+            <li><span class="mono">permission</span>: VIEW | DOWNLOAD</li>
+            <li><span class="mono">expiry</span> (Date)</li>
+            <li><span class="mono">downloadLimit</span> &amp; <span class="mono">downloads</span></li>
+          </ul>
+        </div>
+        <div class="card accent-amber">
+          <h3>📜 ActivityLog</h3>
+          <ul>
+            <li><span class="mono">user</span> → User, <span class="mono">file</span> → File</li>
+            <li><span class="mono">action</span> (8 event types)</li>
+            <li><span class="mono">ip</span> &amp; <span class="mono">device</span></li>
+            <li><span class="mono">status</span>: SUCCESS | FAILED</li>
+            <li>Auto <span class="mono">timestamps</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: TECH STACK -->
+    <section class="slide" data-notes="Summarize the full-stack choices—modern React 19 + Tailwind v4 on the frontend, Express 5 + Mongoose 9 on the backend, and Render/Atlas/Cloudinary for cloud.">
+      <div class="slide-header">
+        <div class="eyebrow">06 · Technology Stack</div>
+        <h2>Tools &amp; Frameworks</h2>
+      </div>
+      <div class="grid-4">
+        <div class="card accent-cyan">
+          <h3>🎨 Frontend</h3>
+          <ul>
+            <li>React 19.2</li>
+            <li>Vite 8.2</li>
+            <li>Tailwind CSS v4</li>
+            <li>React Router v7</li>
+            <li>Axios</li>
+          </ul>
+        </div>
+        <div class="card accent-emerald">
+          <h3>⚙️ Backend</h3>
+          <ul>
+            <li>Node.js</li>
+            <li>Express.js v5</li>
+            <li>Multer (Memory)</li>
+            <li>JSON Web Tokens</li>
+            <li>bcrypt / bcryptjs</li>
+          </ul>
+        </div>
+        <div class="card accent-indigo">
+          <h3>🛡️ Security</h3>
+          <ul>
+            <li>Node <span class="mono">crypto</span> (AES-256)</li>
+            <li>Helmet (HTTP Headers)</li>
+            <li>Zod v4 Validation</li>
+            <li>Express Rate Limit</li>
+            <li>CORS Allowlisting</li>
+          </ul>
+        </div>
+        <div class="card accent-amber">
+          <h3>☁️ Cloud &amp; Ops</h3>
+          <ul>
+            <li>MongoDB Atlas + Mongoose</li>
+            <li>Cloudinary Storage</li>
+            <li>Nodemailer (SMTP)</li>
+            <li>Render Deployment</li>
+            <li>Git, GitHub &amp; Postman</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: USER & ADMIN WORKFLOWS -->
+    <section class="slide" data-notes="Walk through the actual React routes in App.jsx: PublicRoute, ProtectedRoute, and AdminRoute.">
+      <div class="slide-header">
+        <div class="eyebrow">07 · Application Walkthrough</div>
+        <h2>User &amp; Admin Workflows</h2>
+        <p class="subtitle">Role-guarded React routes (<span class="mono">PublicRoute</span>, <span class="mono">ProtectedRoute</span>, <span class="mono">AdminRoute</span>) map cleanly to user journeys.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card accent-cyan">
+          <h3>1. Onboarding &amp; Auth</h3>
+          <ul>
+            <li><span class="mono">/register</span> — Create account</li>
+            <li><span class="mono">/verify-email</span> — OTP verification</li>
+            <li><span class="mono">/login</span> — JWT authentication</li>
+            <li><span class="mono">/forgot-password</span> &amp; <span class="mono">/reset-password</span></li>
+          </ul>
+        </div>
+        <div class="card accent-emerald">
+          <h3>2. File Vault &amp; Sharing</h3>
+          <ul>
+            <li><span class="mono">/dashboard</span> — Overview &amp; activity</li>
+            <li><span class="mono">/files</span> — Upload, download, delete &amp; share with expiry/limits</li>
+            <li><span class="mono">/shared</span> — Access files shared with you within active limits</li>
+          </ul>
+        </div>
+        <div class="card accent-rose">
+          <h3>3. Admin Control Center</h3>
+          <ul>
+            <li><span class="mono">/admin</span> — Admin-only route</li>
+            <li>View all registered users</li>
+            <li>Block / unblock compromised accounts</li>
+            <li>Delete users &amp; clean up metadata</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: FUTURE IMPROVEMENTS -->
+    <section class="slide" data-notes="Discuss what comes next to take SecureShare to production enterprise scale.">
+      <div class="slide-header">
+        <div class="eyebrow">08 · Roadmap</div>
+        <h2>Future Enhancements</h2>
+        <p class="subtitle">Planned upgrades to harden cryptography, scalability, and threat detection.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card accent-cyan">
+          <h3>🔐 Client-Side E2EE</h3>
+          <p>Encrypt files in the browser via Web Crypto API before upload so even the server never sees plaintext.</p>
+        </div>
+        <div class="card accent-emerald">
+          <h3>🔑 Password-Protected Links</h3>
+          <p>Allow share recipients to unlock files with an additional per-share passphrase.</p>
+        </div>
+        <div class="card accent-indigo">
+          <h3>🔄 Refresh Token Rotation</h3>
+          <p>Short-lived access JWTs paired with HTTP-only rotating refresh tokens for stronger session security.</p>
+        </div>
+        <div class="card accent-amber">
+          <h3>🦠 Malware Scanning</h3>
+          <p>Integrate automated virus/malware scanning on upload buffers prior to encryption and storage.</p>
+        </div>
+        <div class="card accent-rose">
+          <h3>⚡ Redis Rate Limiting</h3>
+          <p>Move from in-memory rate limits to a distributed Redis store for multi-instance deployments.</p>
+        </div>
+        <div class="card accent-cyan">
+          <h3>🐳 Docker &amp; CI/CD</h3>
+          <p>Containerize client and server with Docker Compose and automated security/linting pipelines.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: THANK YOU / Q&A -->
+    <section class="slide" data-notes="Wrap up with key takeaways, invite the audience to test the live deployment on Render, and open the floor for questions.">
+      <div class="title-hero">
+        <div class="eyebrow">09 · Conclusion</div>
+        <h1>Thank You!</h1>
+        <p class="subtitle">
+          <strong>SecureShare</strong> demonstrates practical Zero Trust engineering: encrypting data at rest, enforcing least-privilege access, hardening APIs, and logging every critical action.
+        </p>
+        <div class="grid-2" style="margin-top: 28px;">
+          <div class="card accent-cyan">
+            <h3>🌐 Try the Live Demo</h3>
+            <p style="margin-top: 6px;">
+              <a href="https://secureshare1-dzm0.onrender.com/login" target="_blank" rel="noreferrer" style="color: var(--cyan); text-decoration: none; font-weight: 600;">
+                https://secureshare1-dzm0.onrender.com/login
+              </a>
+            </p>
+          </div>
+          <div class="card accent-emerald">
+            <h3>👨‍💻 Presented By</h3>
+            <p style="margin-top: 6px;">
+              <strong>Vinit Argulwar</strong><br />
+              Computer Science Engineering Student<br />
+              Backend Engineering · System Design · Cloud · Cybersecurity
+            </p>
+          </div>
+        </div>
+        <div class="badge-row">
+          <span class="badge">💬 Questions &amp; Discussion</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="notes-drawer" id="notesDrawer">
+    <h4>Speaker Notes</h4>
+    <p id="notesText"></p>
+  </div>
+
+  <div class="controls">
+    <div class="controls-group">
+      <button class="btn" id="prevBtn" title="Previous Slide (Left Arrow)">← Prev</button>
+      <span class="counter" id="counter">1 / 10</span>
+      <button class="btn" id="nextBtn" title="Next Slide (Right Arrow)">Next →</button>
+    </div>
+    <div class="controls-group">
+      <button class="btn" id="notesBtn" title="Toggle Speaker Notes (N)">📝 Notes</button>
+      <button class="btn" id="fsBtn" title="Toggle Fullscreen (F)">⛶ Fullscreen</button>
+    </div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counter = document.getElementById("counter");
+    const progressFill = document.getElementById("progressFill");
+    const notesDrawer = document.getElementById("notesDrawer");
+    const notesText = document.getElementById("notesText");
+    let current = 0;
+
+    function render(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("active", i === current);
+      });
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      notesText.textContent = slides[current].dataset.notes || "No notes for this slide.";
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => render(current - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => render(current + 1));
+    document.getElementById("notesBtn").addEventListener("click", () => {
+      notesDrawer.classList.toggle("open");
+    });
+    document.getElementById("fsBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) {
+        e.preventDefault();
+        render(current + 1);
+      } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) {
+        e.preventDefault();
+        render(current - 1);
+      } else if (e.key === "Home") {
+        render(0);
+      } else if (e.key === "End") {
+        render(slides.length - 1);
+      } else if (e.key.toLowerCase() === "n") {
+        notesDrawer.classList.toggle("open");
+      } else if (e.key.toLowerCase() === "f") {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+    });
+
+    render(0);
+  </script>
+</body>
+</html>

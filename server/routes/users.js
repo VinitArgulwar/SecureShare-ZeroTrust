@@ -19,7 +19,7 @@ router.get("/", authMiddleware, async (req, res) => {
                 name: 1,
                 email: 1
             }
-        );
+        ).lean();
 
         res.status(200).json(users);
 

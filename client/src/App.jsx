@@ -1,15 +1,17 @@
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "./App.css";
+import { API_BASE_URL } from "./config";
 
-import Landing from "./pages/landing";
-import Login from "./pages/login";
-import Register from "./pages/register";
-import Dashboard from "./pages/dashboard";
-import Files from "./pages/files";
-import Shared from "./pages/shared";
-import ForgotPassword from "./pages/forgotPassword";
-import ResetPassword from "./pages/resetPassword";
-import AdminDashboard from "./pages/admin";
+const Landing = lazy(() => import("./pages/landing"));
+const Login = lazy(() => import("./pages/login"));
+const Register = lazy(() => import("./pages/register"));
+const Dashboard = lazy(() => import("./pages/dashboard"));
+const Files = lazy(() => import("./pages/files"));
+const Shared = lazy(() => import("./pages/shared"));
+const ForgotPassword = lazy(() => import("./pages/forgotPassword"));
+const ResetPassword = lazy(() => import("./pages/resetPassword"));
+const AdminDashboard = lazy(() => import("./pages/admin"));
 
 // Route guards
 function ProtectedRoute({ children }) {
@@ -40,9 +42,15 @@ function AdminRoute({ children }) {
 }
 
 function App() {
+    useEffect(() => {
+        // Pre-warm the backend (helps reduce Render cold-start delay while user logs in)
+        fetch(`${API_BASE_URL}/`).catch(() => {});
+    }, []);
+
     return (
         <BrowserRouter>
-            <Routes>
+            <Suspense fallback={<div style={{ display: "grid", placeItems: "center", minHeight: "100vh", color: "#94a3b8" }}>Loading...</div>}>
+                <Routes>
                 <Route path="/" element={
                     <PublicRoute>
                         <Landing />
@@ -101,7 +109,8 @@ function App() {
 
                 {/* Catch-all fallback */}
                 <Route path="*" element={<Navigate to="/dashboard" />} />
-            </Routes>
+                </Routes>
+            </Suspense>
         </BrowserRouter>
     );
 }
